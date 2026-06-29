@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "dev": "cd frontend && vite",
+    "build": "cd frontend && vite build",
+    "lint": "cd frontend && eslint src vite.config.js",
+    "preview": "cd frontend && vite preview"
   },
   "dependencies": {
     "react": "^19.2.7",

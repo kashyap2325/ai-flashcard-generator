@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { getRegisteredUser, loginUser } from '../utils/auth.js'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { getUserByEmail, loginUser } from '../utils/auth.js'
 
 function Login() {
   const location = useLocation()
@@ -20,13 +20,9 @@ function Login() {
       return
     }
 
-    const savedUser = getRegisteredUser()
+    const savedUser = getUserByEmail(email)
 
-    if (
-      !savedUser ||
-      savedUser.email !== email.trim().toLowerCase() ||
-      savedUser.password !== password
-    ) {
+    if (!savedUser || savedUser.password !== password) {
       setError('Invalid email or password.')
       return
     }
@@ -75,6 +71,12 @@ function Login() {
           <button type="submit" className="primary-btn primary-btn--full">
             Login
           </button>
+
+          <div className="auth-footer">
+            <Link to="/forgot-password" className="text-link">
+              Forgot password?
+            </Link>
+          </div>
         </form>
       </div>
     </section>

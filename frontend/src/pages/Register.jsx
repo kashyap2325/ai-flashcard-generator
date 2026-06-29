@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { saveRegisteredUser } from '../utils/auth.js'
+import { registerUser } from '../utils/auth.js'
 
 const initialForm = {
   fullName: '',
@@ -43,12 +43,16 @@ function Register() {
       return
     }
 
-    // Save the registered user in localStorage for the dummy login step.
-    saveRegisteredUser({
-      name: formData.fullName.trim(),
-      email: formData.email.trim().toLowerCase(),
+    const result = registerUser({
+      name: formData.fullName,
+      email: formData.email,
       password: formData.password,
     })
+
+    if (!result.ok) {
+      setError(result.message)
+      return
+    }
 
     setMessage('Registration successful. Please log in.')
     setFormData(initialForm)

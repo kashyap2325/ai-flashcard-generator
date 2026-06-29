@@ -287,6 +287,21 @@ a:focus-visible {
   border: 1px solid rgba(171, 31, 31, 0.16);
 }
 
+.auth-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+.text-link {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
 .primary-btn,
 .secondary-btn,
 .nav-link,

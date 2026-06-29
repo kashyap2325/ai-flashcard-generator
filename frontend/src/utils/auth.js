@@ -1,4 +1,5 @@
-const REGISTERED_USER_KEY = 'afg_registered_user'
+const USERS_KEY = 'afg_users'
+const LEGACY_REGISTERED_USER_KEY = 'afg_registered_user'
 const LOGGED_IN_USER_KEY = 'afg_logged_in_user'
 const AUTH_TOKEN_KEY = 'authToken'
 const FLASHCARD_SETS_KEY = 'afg_flashcard_sets'
@@ -24,11 +25,75 @@ function writeJSON(key, value) {
 }
 
 export function saveRegisteredUser(user) {
-  writeJSON(REGISTERED_USER_KEY, user)
+  const users = getUsers()
+  const existingIndex = users.findIndex((savedUser) => savedUser.email === user.email)
+
+  if (existingIndex >= 0) {
+    users[existingIndex] = user
+  } else {
+    users.push(user)
+  }
+
+  writeJSON(USERS_KEY, users)
+  return user
 }
 
 export function getRegisteredUser() {
-  return readJSON(REGISTERED_USER_KEY, null)
+  return getUsers()[0] || null
+}
+
+export function getUsers() {
+  const users = readJSON(USERS_KEY, [])
+
+  if (users.length > 0) {
+    return users
+  }
+
+  const legacyUser = readJSON(LEGACY_REGISTERED_USER_KEY, null)
+  return legacyUser ? [legacyUser] : []
+}
+
+export function getUserByEmail(email) {
+  const normalizedEmail = email.trim().toLowerCase()
+  return getUsers().find((user) => user.email === normalizedEmail) || null
+}
+
+export function registerUser(user) {
+  const normalizedEmail = user.email.trim().toLowerCase()
+  const users = getUsers()
+  const existingUser = users.find((savedUser) => savedUser.email === normalizedEmail)
+
+  if (existingUser) {
+    return { ok: false, message: 'An account with this email already exists.' }
+  }
+
+  const nextUser = {
+    name: user.name.trim(),
+    email: normalizedEmail,
+    password: user.password,
+  }
+
+  users.push(nextUser)
+  writeJSON(USERS_KEY, users)
+  return { ok: true, user: nextUser }
+}
+
+export function updatePasswordByEmail(email, newPassword) {
+  const normalizedEmail = email.trim().toLowerCase()
+  const users = getUsers()
+  const userIndex = users.findIndex((savedUser) => savedUser.email === normalizedEmail)
+
+  if (userIndex === -1) {
+    return { ok: false, message: 'No account found for this email.' }
+  }
+
+  users[userIndex] = {
+    ...users[userIndex],
+    password: newPassword,
+  }
+
+  writeJSON(USERS_KEY, users)
+  return { ok: true }
 }
 
 export function loginUser(user) {
